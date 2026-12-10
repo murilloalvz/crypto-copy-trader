@@ -4,10 +4,6 @@ Pesquisa de sinais em memecoins da Solana, em modo **PAPER**: o bot só observa,
 nunca executa ordem, nunca assina transação, nunca guarda chave privada. Nenhum dinheiro real
 passa por aqui.
 
-> Projeto pessoal para portfólio, feito por [**Murillo Lourenço**](https://github.com/murilloalvz)
-> — estudante de Análise e Desenvolvimento de Sistemas (FATEC Sorocaba), buscando estágio ou
-> posição júnior em análise de dados/quant.
-
 ## ⚠️ Aviso de risco
 
 Isto é um instrumento de **coleta e pesquisa**, não uma recomendação de investimento e não uma
