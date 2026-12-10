@@ -19,8 +19,9 @@ própria.
 ## O que tem aqui
 
 O produto é `signals_mvp/`: um bot que acompanha pools recém-graduadas na Solana, filtra por
-segurança (GoPlus) e qualidade de dado, aplica um detector de regras (duas versões, V0 e V1, cada
-uma com sua config própria e seu próprio hash) e manda o alerta no Telegram — o operador decide e
+segurança (GoPlus) e qualidade de dado, aplica um detector de regras (V0 e V1, cada uma com sua config
+própria e seu próprio hash — V2 e V3 também existem, congeladas do
+mesmo jeito; ver "O que já foi medido" abaixo) e manda o alerta no Telegram — o operador decide e
 executa manualmente no simulador. O bot também registra, para TODO sinal avaliado (enviado ou
 não), o que teria acontecido depois, para medir com dado se a regra separa sinal bom de ruído.
 
@@ -114,6 +115,25 @@ signals_mvp\iniciar.bat                          REM liga o bot (supervisor + wo
 
 Nenhum destes itens é uma previsão de quando (ou se) uma estratégia vai "funcionar" — é só o que
 está em andamento.
+
+## O que já foi medido
+
+- **Três versões do detector congeladas por hash e pré-registradas**: V1
+  (`279b79ffa3f0`, congelada em 2026-10-22), V2 (`d57b4331d51d`) e V3
+  (`56762db29cd6`, pré-registrada em 2026-11-02). Mudar um parâmetro gera
+  uma versão nova, nunca um retune silencioso.
+- **Plano de análise pré-registrado** com hipóteses H1 a H14
+  (`docs/pos-runner-v1/PLANO_ANALISE_PREREGISTRADO.md`): só a H1 é
+  confirmatória; o resto é exploratório.
+- **Segunda fonte de preços**: o DexPaprika cruza candles com o
+  GeckoTerminal e registra divergências além da tolerância — só auditoria,
+  nunca decide nada (`docs/DEXPAPRIKA.md`).
+- **Nenhuma estratégia validada até aqui**: a validação formal do V1 exige
+  30 operações fechadas e ainda está em coleta. Resultados negativos ficam
+  registrados, não são escondidos.
+- **Os números de sinais e resultados ao vivo vivem no banco do operador,
+  não neste repositório** — por isso não há contagem de sinais aqui. O que
+  dá pra conferir no repo são as regras, os hashes e os testes.
 
 ## Organização do repositório
 
