@@ -95,7 +95,7 @@ signals_mvp\iniciar.bat                          REM liga o bot (supervisor + wo
 - **SQLite em modo WAL** como fonte da verdade, com migração de esquema (`ALTER TABLE`
   idempotente) para não perder o banco do operador quando um campo novo é adicionado.
 - **Cliente HTTP com rate limit adaptativo e backoff** contra uma API pública real (GeckoTerminal).
-- **Mais de 440 testes automatizados** (`python -m unittest discover -s signals_mvp/tests`),
+- **1.440 testes automatizados (6 pulados)** (`python -m unittest discover -s signals_mvp/tests`),
   incluindo testes de não-lookahead, idempotência em reinício, e um teste de equivalência que prova
   que uma mudança de instrumentação não altera nenhum sinal já gerado.
 - **CI** (`.github/workflows/tests.yml`) rodando essa suíte a cada push/PR.
