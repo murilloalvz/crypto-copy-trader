@@ -1,13 +1,16 @@
 # Solana CopyTrader
 
-MVP local para monitorar wallets públicas na Solana, guardar transações em SQLite,
+Projeto local para monitorar wallets públicas na Solana, guardar transações em SQLite,
 confirmar swaps on-chain, calcular performance e criar sinais de paper trading.
-**A aplicação não possui chave privada e não envia ordens reais.**
-Laboratório local de **dados on-chain e automação** para monitorar wallets públicas na Solana, persistir atividade em SQLite, identificar swaps e avaliar estratégias por meio de **paper trading**.
 
-## Direção atual: Opportunity Intelligence / Signal-First
+Não há chave privada neste projeto e ele não envia ordens reais. Não envolve dinheiro
+real: tudo é pesquisa e paper trading. É um laboratório para estudar dados on-chain e
+testar ideias de estratégia com calma, antes de qualquer decisão de operar — e sem a
+pretensão de competir em velocidade com bots que têm infraestrutura muito maior.
 
-O produto evoluiu de uma descrição wallet-first para um **Opportunity Intelligence Engine**:
+## Direção atual: sinais antes de operar
+
+O foco mudou de acompanhar wallets para avaliar oportunidades antes de operar:
 
 ```text
 oportunidade -> research signal -> validated signal -> decisão humana TAKE/SKIP
@@ -15,25 +18,25 @@ oportunidade -> research signal -> validated signal -> decisão humana TAKE/SKIP
              -> assisted/selective automation -> eventual full automation
 ```
 
-O valor inicial é encontrar, explicar e avaliar oportunidades antes de operar. Full automation
-não é requisito para provar valor, mas execution realism continua obrigatório: cotação executável,
-liquidez, slippage, latência, geometria de entrada, saída, disponibilidade de rota e economia
-líquida.
+A ideia é primeiro encontrar e avaliar oportunidades, e só depois pensar em execução.
+Automação completa não é o objetivo agora. O que importa é que a avaliação seja
+realista: cotação executável, liquidez, slippage, latência, geometria de entrada e
+saída, disponibilidade de rota e economia líquida.
 
-Wallet discovery e paper copy permanecem funcionalidades e infraestrutura de pesquisa histórica;
-wallet não é whitelist primária de aquisição no Market Opportunity Radar. A aplicação continua
-em `PAPER / RESEARCH / READ ONLY`: não possui chave privada, não envia ordens e não autoriza
-dinheiro real.
+Wallet discovery e paper copy continuam existindo, como pesquisa e infraestrutura
+histórica. Wallet não é a lista principal de onde vêm as oportunidades no Market
+Opportunity Radar. A aplicação continua em `PAPER / RESEARCH / READ ONLY`: sem chave
+privada, sem ordens e sem dinheiro real.
 
-Signals futuros devem ser prospectivos, versionados e limitados por `decision_as_of`. Informação
-posterior gera update/nova versão, nunca reescrita silenciosa. Até existir metodologia calibrada,
-`confidence` deve permanecer `NOT_AVAILABLE`.
+Sinais futuros devem ser prospectivos, versionados e limitados por `decision_as_of`.
+Informação posterior gera update ou nova versão, nunca reescrita silenciosa. Até
+existir uma metodologia calibrada, `confidence` fica como `NOT_AVAILABLE`.
 
-O roadmap formal está em
+O roadmap está em
 [`docs/signal-first-human-execution-roadmap-2026-09-08.md`](docs/signal-first-human-execution-roadmap-2026-09-08.md).
 
-As seções abaixo documentam funcionalidades já existentes e trilhas históricas; não alteram essa
-direção atual.
+As seções abaixo documentam o que já existe e trilhas anteriores; não mudam essa
+direção.
 
 ## O que já funciona
 
@@ -53,22 +56,22 @@ direção atual.
 - reconstrução de posições FIFO e P&L realizado;
 - win rate, retorno e drawdown realizado;
 - importação paginada de lotes anteriores do histórico;
-- dashboard Streamlit.
+- dashboard Streamlit;
 - discovery automático de wallets candidatas, separado do tracker;
 - filtros contra arbitragem, HFT, inatividade, amostra pequena e one-hit winners;
-- Candidate Score explicável com consistência, ROI, drawdown e penalizações básicas.
+- Candidate Score explicável com consistência, ROI, drawdown e penalizações básicas;
 - filtro de liquidez atual ponderado pelo capital da wallet;
-- Copyability Score separado, com liquidez, ritmo, posição média e proxy de impacto.
+- Copyability Score separado, com liquidez, ritmo, posição média e proxy de impacto;
 - watchlist em três níveis: aprovada, observação e reprovada;
-- detector inicial de convergência entre compras de wallets independentes.
-- Wave Radar executável que encontra tokens com volume recente e aplica barreiras de risco.
+- detector inicial de convergência entre compras de wallets independentes;
+- Wave Radar executável que encontra tokens com volume recente e aplica barreiras de risco;
 - laboratório versionado com checkpoints paper de 5, 15 e 60 minutos;
 - avaliação estatística por estratégia e coletor automático de duração limitada.
 
 ## Wallet discovery
 
 O comando abaixo consulta apenas dados públicos e não grava transações nem adiciona
-automaticamente nenhuma wallet ao tracker:
+nenhuma wallet ao tracker automaticamente:
 
 ```powershell
 python discover.py
@@ -84,11 +87,11 @@ SOLANA_TRACKER_TIMEOUT_SECONDS=12
 SOLANA_TRACKER_MAX_ATTEMPTS=3
 ```
 
-Não envie essa chave para o GitHub nem para outra pessoa. O `.env.example` contém apenas
-o nome da variável. Timeout e tentativas limitam quanto uma consulta instável pode
-segurar a rodada; falhas no histórico de uma wallet são registradas e as demais continuam.
-O terminal mostra `[source] 1/5` até `[source] 5/5` enquanto combina os cinco
-leaderboards, antes das etapas `liquid-seed`, `history` e `liquidity`.
+Não envie essa chave para o GitHub nem para outra pessoa. O `.env.example` contém
+apenas o nome da variável. Timeout e tentativas limitam quanto uma consulta instável
+pode segurar a rodada; falhas no histórico de uma wallet são registradas e as demais
+continuam. O terminal mostra `[source] 1/5` até `[source] 5/5` enquanto combina os
+cinco leaderboards, antes das etapas `liquid-seed`, `history` e `liquidity`.
 Para um teste menor e mais rápido:
 
 ```powershell
@@ -118,9 +121,9 @@ Copyability Score continuam iguais. Para reduzir o viés de selecionar apenas gr
 vencedores, cada mercado intercala traders por PnL realizado, ROI, último trade e menor
 capital investido. Posições já encerradas também participam da descoberta; o funil de 30
 dias elimina depois amostras fracas, inativas ou excessivamente rápidas. Birdeye ficou
-preparado como fallback técnico. Dune permite
-consultas personalizadas, mas exige manter SQL e execução; DexScreener é excelente para
-tokens/pools, mas sua API pública não oferece um leaderboard geral de wallets.
+preparado como fallback técnico. Dune permite consultas personalizadas, mas exige manter
+SQL e execução; DexScreener é bom para tokens e pools, mas sua API pública não oferece
+um leaderboard geral de wallets.
 
 ### Fórmula do Candidate Score
 
@@ -145,10 +148,10 @@ como zero.
 
 Não entram no Candidate Score: liquidez por token, slippage real da wallet e distribuição
 por trade. A separação é intencional: qualidade financeira e viabilidade de execução são
-problemas diferentes. O drawdown atual é
-calculado sobre o PnL realizado diário e dividido pelo capital investido no período; ele não
-é um drawdown patrimonial completo. As janelas 7/30/90 dias são sobrepostas e representam
-consistência em horizontes diferentes, não três períodos independentes.
+problemas diferentes. O drawdown atual é calculado sobre o PnL realizado diário e
+dividido pelo capital investido no período; ele não é um drawdown patrimonial completo.
+As janelas 7/30/90 dias são sobrepostas e representam consistência em horizontes
+diferentes, não três períodos independentes.
 
 ### Filtro de liquidez e Copyability Score
 
@@ -158,7 +161,7 @@ Por padrão são consultadas até 50 posições recentes, com atividade em 30 di
 `strict`. O endpoint informa a liquidez atual do mercado principal de cada token. Nada é
 gravado no banco do tracker.
 
-As barreiras conservadoras desta versão são:
+As barreiras desta versão são:
 
 - pelo menos 5 posições na amostra;
 - liquidez conhecida em pelo menos 60% dos tokens amostrados;
@@ -185,7 +188,7 @@ Uma wallet pode ter Candidate Score alto e ser reprovada para cópia.
 
 ### Watchlist e convergência de wallets
 
-O resultado deixou de ser apenas binário, sem reduzir as barreiras de segurança:
+A watchlist tem três níveis, não só aprovado/reprovado:
 
 - `APROVADA`: passou por todas as barreiras e pode avançar ao laboratório de paper copy;
 - `OBSERVAÇÃO`: tem Candidate Score mínimo de 75 e Copyability Score mínimo de 55,
@@ -194,12 +197,11 @@ O resultado deixou de ser apenas binário, sem reduzir as barreiras de seguranç
 - `REPROVADA`: possui dados insuficientes, estratégia rápida/HFT, baixa qualidade ou outra
   barreira operacional e não participa da watchlist.
 
-O módulo puro `src/waves.py` é a primeira fundação do futuro Wave Detector. Ele normaliza
-compras públicas e procura convergência no mesmo token dentro de cinco minutos. Uma única
-wallet nunca cria um candidato. Por padrão, uma wallet aprovada pesa 1,0 e uma wallet em
-observação pesa 0,5; são exigidas ao menos duas wallets independentes e peso total de 1,5.
-Eventos repetidos da mesma wallet, vendas, wallets reprovadas e sinais fora da janela são
-ignorados.
+O módulo puro `src/waves.py` normaliza compras públicas e procura convergência no mesmo
+token dentro de cinco minutos. Uma única wallet nunca cria um candidato. Por padrão, uma
+wallet aprovada pesa 1,0 e uma wallet em observação pesa 0,5; são exigidas ao menos duas
+wallets independentes e peso total de 1,5. Eventos repetidos da mesma wallet, vendas,
+wallets reprovadas e sinais fora da janela são ignorados.
 
 O resultado ainda se chama `WaveCandidate`, não `Wave Score`: convergência sozinha não
 autoriza nem mesmo uma entrada fictícia. Antes do paper trading, a próxima etapa deverá
@@ -207,7 +209,7 @@ consultar liquidez e impacto no momento do sinal, concentração de holders, aut
 mint/freeze, idade do token e aceleração de preço/volume. O módulo atual não monitora a
 rede em tempo real e não executa transações.
 
-### Wave Radar funcional
+### Wave Radar
 
 O radar não depende de encontrar primeiro uma wallet aprovada. Ele consulta os tokens com
 maior volume nos últimos cinco minutos e usa somente campos documentados da fonte:
@@ -276,7 +278,7 @@ O intervalo mínimo é 30 segundos e o máximo são 288 ciclos. Uma falha tempor
 registrada e a próxima rodada continua; erro de configuração encerra imediatamente.
 `Ctrl+C` é seguro porque cada ciclo confirmado já foi persistido no SQLite.
 
-### Monitor híbrido econômico
+### Monitor híbrido
 
 Para acompanhamento prolongado, prefira o monitor híbrido. Ele atualiza checkpoints pelo
 GeckoTerminal a cada cinco minutos, mas procura tokens novos no Solana Tracker somente a
@@ -504,7 +506,7 @@ Dashboard Streamlit
 
 ## Stack
 
-**Python • SQLite • Solana JSON-RPC • APIs • Streamlit • Análise de Dados • Testes Automatizados**
+Python, SQLite, Solana JSON-RPC, APIs, Streamlit, análise de dados e testes automatizados.
 
 ## Instalação no Windows
 
@@ -590,6 +592,8 @@ histórico bruto da blockchain.
 - O P&L atual é realizado e usa FIFO. Posições ainda abertas não são marcadas a mercado.
 - Vendas sem uma compra anterior importada são ignoradas, pois o simulador não vende ativos
   que a carteira de paper trading não possui.
+- Paper trading não é execução real. Um bom resultado no laboratório não significa lucro
+  futuro, e nada aqui deve ser lido como recomendação de investimento.
 
 ## Próximo marco recomendado
 
@@ -624,12 +628,10 @@ src/database.py        schema e acesso SQLite
 src/services.py        sincronização e paper trading
 src/analytics.py       métricas e score
 src/prices.py          preços históricos e cache
-tests/test_parser.py   teste do parser
+tests/test_parser.py   testes do parser
 ```
 
 Dados de mercado on-chain: GeckoTerminal. Powered by CoinGecko.
-tests/test_parser.py   testes do parser
-```
 
 ## Limitações atuais
 
@@ -641,14 +643,12 @@ tests/test_parser.py   testes do parser
 ## Próximos passos
 
 - Evoluir o parser de transações e swaps
-- Integrar preços históricos por timestamp
-- Reconstruir posições e P&L
 - Expandir métricas de risco e performance
 - Aumentar cobertura de testes
 
 ## Autor
 
-**Murillo Lourenço**  
+**Murillo Lourenço**
 Estudante de Análise e Desenvolvimento de Sistemas na FATEC Sorocaba.
 
 Interesses: Dados, Inteligência Artificial, Automação e aplicações quantitativas.
